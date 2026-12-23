@@ -8,23 +8,23 @@ permissions:
   contents: read
 jobs:
   mac:
-    runs-on: macos-26
+    runs-on: macos-15-intel
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
           sparse-checkout: src/mac
-      - name: Build and test the arm64 helper with synthetic files
+      - name: Test on the Intel host and cross-compile the Apple silicon helper
         run: |
           set -euo pipefail
-          test "$(uname -m)" = arm64
+          test "$(uname -m)" = x86_64
           app=WC3-ZH.app
           mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
           plutil -lint src/mac/Info.plist
           cp src/mac/Info.plist "$app/Contents/"
           cp src/mac/WC3-ZH.icns "$app/Contents/Resources/"
-          xcrun swiftc -swift-version 5 -target arm64-apple-macosx13.0 src/mac/Install.swift src/mac/Test.swift -o check
+          xcrun swiftc -swift-version 5 -target x86_64-apple-macosx13.0 src/mac/Install.swift src/mac/Test.swift -o check
           ./check
           xcrun swiftc -swift-version 5 -target arm64-apple-macosx13.0 -O src/mac/Install.swift src/mac/main.swift -o "$app/Contents/MacOS/WC3-ZH"
           test "$(lipo -archs "$app/Contents/MacOS/WC3-ZH")" = arm64
