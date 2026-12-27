@@ -26,7 +26,7 @@
 
 4. Wine 引擎所需的函式庫 — runtime/wine/sk10/libs
    FreeType、MoltenVK、GStreamer、GLib、GnuTLS、SDL2 等，取自 WineHQ macOS 套件 11.21
-   （https://github.com/Gcenx/macOS_Wine_builds），函式庫取自 wine-staging-11.21-osx64.tar.xz，保留於 runtime/downloads 供查閱上游文件。
+   （https://github.com/Gcenx/macOS_Wine_builds），函式庫取自 wine-staging-11.21-macos-x64.tar.xz，保留於 runtime/downloads 供查閱上游文件。
    來源：https://github.com/Gcenx/macOS_Wine_builds/releases/tag/11.21
    各自依其原專案授權
    （FTL/GPLv2、Apache 2.0、LGPL、zlib 等）。

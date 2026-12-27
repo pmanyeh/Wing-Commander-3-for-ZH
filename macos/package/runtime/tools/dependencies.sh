@@ -16,8 +16,8 @@ install_libs() (
 prepare_dependencies() {
     local stage
     if [ ! -f "$ENGINE_DIR/libs/.wine-11.21" ]; then
-        get "Wine 相依函式庫" wine-staging-11.21-osx64.tar.xz \
-            https://github.com/Gcenx/macOS_Wine_builds/releases/download/11.21/wine-staging-11.21-osx64.tar.xz \
+        get "Wine 相依函式庫" wine-staging-11.21-macos-x64.tar.xz \
+            https://github.com/Gcenx/macOS_Wine_builds/releases/download/11.21/wine-staging-11.21-macos-x64.tar.xz \
             d7bcd5abf4df27aae397a7898aef074fea4a2e0b51e0a55aa9659517bbf9d452
         mkdir -p "$ENGINE_DIR" || fail "無法建立引擎目錄"
         stage=$(mktemp -d "$ENGINE_DIR/libs.XXXXXX") || fail "無法建立函式庫目錄"
