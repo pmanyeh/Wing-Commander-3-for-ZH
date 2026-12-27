@@ -1,30 +1,32 @@
-name: WC3-ZH Mac helper (Apple silicon)
+name: WC3-ZH Mac test packages (Wine and CrossOver)
 on:
   push:
-    branches: [beta/mac-arm64-1, build/mac-arm64-1.0.0]
-    paths: ['src/mac/**', '.github/workflows/mac-beta.yml']
+    branches: [beta/mac-arm64-1, build/mac-arm64-1.0.0, build/mac-wine-test-1]
+    paths: ['src/mac/**', 'macos/**', '.github/workflows/mac-beta.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   mac:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
-          sparse-checkout: src/mac
-      - name: Build and test the arm64 helper with synthetic files
+          sparse-checkout: |
+            src/mac
+            macos
+      - name: Test on the Intel host and cross-compile the Apple silicon helper
         run: |
           set -euo pipefail
-          test "$(uname -m)" = arm64
+          test "$(uname -m)" = x86_64
           app=WC3-ZH.app
           mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
           plutil -lint src/mac/Info.plist
           cp src/mac/Info.plist "$app/Contents/"
           cp src/mac/WC3-ZH.icns "$app/Contents/Resources/"
-          xcrun swiftc -swift-version 5 -target arm64-apple-macosx13.0 src/mac/Install.swift src/mac/Test.swift -o check
+          xcrun swiftc -swift-version 5 -target x86_64-apple-macosx13.0 src/mac/Install.swift src/mac/Test.swift -o check
           ./check
           xcrun swiftc -swift-version 5 -target arm64-apple-macosx13.0 -O src/mac/Install.swift src/mac/main.swift -o "$app/Contents/MacOS/WC3-ZH"
           test "$(lipo -archs "$app/Contents/MacOS/WC3-ZH")" = arm64
@@ -33,9 +35,25 @@ jobs:
           zip -qr MacHelper.zip "$app"
           unzip -q MacHelper.zip -d verify
           codesign --verify --strict "verify/$app"
+      - name: Test Wine installation transactions and package both editions
+        run: |
+          set -euo pipefail
+          bash macos/test_install.sh
+          kit=WC3-ZH-1.0.0-Mac-AppleSilicon-CrossOver.zip
+          mkdir -p build/release/1.0.0 dist
+          curl -fsSL --retry 3 "https://github.com/pmanyeh/Wing-Commander-3-for-ZH/releases/download/v1.0.0/$kit" -o "build/release/1.0.0/$kit"
+          python3 macos/build_package.py
+          cp build/macos-package/WC3-ZH-1.0.0-macOS.zip dist/
+          unzip -q "build/release/1.0.0/$kit" -x 'WC3-ZH.app/*' -d verify
+          (cd verify && zip -qr ../dist/WC3-ZH-1.0.0-CrossOver-Test.zip .)
+          unzip -q dist/WC3-ZH-1.0.0-CrossOver-Test.zip -d final
+          codesign --verify --strict --verbose=2 final/WC3-ZH.app
+          unzip -q dist/WC3-ZH-1.0.0-macOS.zip -d wine
+          test -x wine/WC3-ZH-1.0.0-macOS/1_安裝.command
+          (cd dist && shasum -a 256 *.zip | tee SHA256SUMS.txt)
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: MacHelper-arm64
-          path: MacHelper.zip
+          name: Mac-Test-Packages
+          path: dist/
           if-no-files-found: error
           retention-days: 7
