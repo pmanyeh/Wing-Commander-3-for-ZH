@@ -233,10 +233,11 @@ internal sealed partial class Launcher : Form
             try { LoadSaves(); }
             catch (Exception ex) { status.Text = "請檢查副本版本"; startupError = ex.Message; }
         }
-        if (saves == null)
+        bool review = Environment.GetCommandLineArgs().Contains("--review-update") && Directory.Exists(game);
+        if (saves == null || review)
         {
-            SetReady(false);
-            Shown += delegate { if (startupError == null) SelectPage(files); else ShowTool(updates,Updates); };
+            if (saves == null) SetReady(false);
+            Shown += delegate { if (!review && startupError == null) SelectPage(files); else ShowTool(updates,Updates); };
             play.Visible = false;
             AcceptButton = null;
         }
@@ -396,21 +397,23 @@ internal sealed partial class Launcher : Form
     }
 
     // ShowDialog blocks input to the launcher without disabling the progress text.
-    internal void CopyWithProgress(string subject, Action<Action<int>> copy, bool shared = false)
+    internal void CopyWithProgress(string subject, Action<Action<int>> copy, bool shared = false, string online = null)
     {
-        string operation = shared ? "正在建立連結及驗證檔案" : "複製中";
+        string operation = online ?? (shared ? "正在建立連結及驗證檔案" : "複製中");
         using (var dialog = new Form {
             Text = "銀河飛將 III  ｜  " + operation, StartPosition = FormStartPosition.CenterParent,
             FormBorderStyle = FormBorderStyle.FixedDialog, ControlBox = false, ShowInTaskbar = false,
             ClientSize = new Size(464,144), Font = Font, BackColor = Ink })
         {
-            Caption(dialog,shared ? operation : subject + operation,24,16,316,38,22,Color.White);
+            Caption(dialog,shared || online!=null ? operation : subject + operation,24,16,316,38,22,Color.White);
             var percent = Caption(dialog,"0%",340,16,100,38,22,Aqua);
             percent.TextAlign = ContentAlignment.MiddleRight;
             var bar = new ProgressBar { AccessibleName = shared ? "連結及驗證進度" : "複製進度", Style = ProgressBarStyle.Continuous };
+            if (online!=null && subject=="") { bar.Style=ProgressBarStyle.Marquee; percent.Visible=false; }
             bar.SetBounds(24,65,416,16);
             dialog.Controls.Add(bar);
-            Caption(dialog,shared ? subject + "與原版共用，驗證時會讀取檔案，不會重複儲存。" :
+            Caption(dialog,online!=null ? "正在連線至 GitHub，完成後會自動關閉此視窗。" :
+                shared ? subject + "與原版共用，驗證時會讀取檔案，不會重複儲存。" :
                 "正在複製並驗證檔案，完成後會自動關閉此視窗。",24,93,416,30,15,Muted);
             Action<int> report = n => dialog.Invoke(new Action(() => {
                 percent.Text = n + "%";

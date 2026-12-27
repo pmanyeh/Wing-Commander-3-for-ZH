@@ -244,6 +244,7 @@ internal static partial class Installation
             }
             SaveIndex(work, links);
             Preferences(game, profile, work, importSaves);
+            StampCopy(work);
             CheckInstalled(work);
             size = new InstallSize(work,links);
             Directory.Move(work, destination);

@@ -29,19 +29,17 @@ internal static partial class Installation
 
     internal static string[] Changes(string game, string source)
     {
-        CheckCopy(game);
+        CheckUpdateTarget(game);
         var changes = new List<string>();
         bool sourceMovies = File.Exists(Path.Combine(game,SourceFolder,Marker));
         foreach (var item in Patch)
         {
             Verify(source,item.Key,item.Value);
-            try { Verify(game,item.Key,item.Value); }
-            catch (InvalidDataException) { changes.Add(item.Key); }
+            if (NeedsPatch(game,item.Key,item.Value)) changes.Add(item.Key);
             if (sourceMovies && item.Key.StartsWith(Upscaled))
             {
                 string alt = SourceFolder + "/" + item.Key.Substring(Upscaled.Length);
-                try { Verify(game,alt,item.Value); }
-                catch (InvalidDataException) { changes.Add(alt); }
+                if (NeedsPatch(game,alt,item.Value)) changes.Add(alt);
             }
         }
         return changes.ToArray();
@@ -67,6 +65,7 @@ internal static partial class Installation
                     moved.Add(name);
                 }
                 if (!File.Exists(next)) continue;
+                Directory.CreateDirectory(Path.GetDirectoryName(target));
                 File.Move(next,target);
                 installed.Add(name);
             }
@@ -85,8 +84,14 @@ internal static partial class Installation
     {
         Idle();
         var names = Changes(game,source);
-        if (names.Length == 0) return null;
-        string backup = Path.Combine(game,"WC3-ZH-Backups","Patch-"+Guid.NewGuid().ToString("N"));
+        if (names.Length == 0)
+        {
+            if (CopyVersion(game) != new Version(Launcher.VersionNumber))
+                StampCopy(game);
+            return null;
+        }
+        string id = Guid.NewGuid().ToString("N");
+        string backup = PatchBackup(game,id);
         string stage = backup + ".new";
         Directory.CreateDirectory(stage);
         try
@@ -97,7 +102,13 @@ internal static partial class Installation
                 Copy(Path.Combine(source,key),Path.Combine(stage,name));
                 Verify(stage,name,Patch[key]);
             }
-            Swap(game,stage,names,backup);
+            var files = names.Concat(new[]{VersionFile}).ToArray();
+            Directory.CreateDirectory(backup);
+            string record=Path.Combine(backup,"restore.tsv");
+            File.WriteAllLines(record,
+                files.Select(n=>n+"\t"+FileDigest(Path.Combine(game,n))+"\t"+FileDigest(Path.Combine(stage,n))));
+            StampCopy(stage,id,FileDigest(record));
+            Swap(game,stage,files,backup);
         }
         finally { Directory.Delete(stage,true); }
         return backup;

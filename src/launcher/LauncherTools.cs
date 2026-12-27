@@ -315,31 +315,83 @@ internal sealed partial class Launcher
 
     void Updates()
     {
-        Info("中文化套件更新",76,32,true);
-        Info("請從新版套件開啟啟動器，再選擇要更新的中文副本。\r\n只比對本機套件，不連線。更新前會保留舊檔，存檔與設定不變。",111,56);
-        var statusText = Info(startupError ?? (saves == null ? "可選擇另一份已安裝的中文副本。" : game),170,70);
+        Info("GitHub 正式版",69,30,true);
+        var online = Info("按「檢查更新」才會連線。下載後以新版啟動器確認更新。",101,32);
+        OnlineRelease latest = null;
         string target = game;
-        var apply = Command("套用並切換",366,250,194,delegate {
-            if (!Confirm("確認以這個版本的中文化更新下列副本？\r\n" + target +
-                "\r\n\r\n請先確認使用的是較新套件，以免降版。")) return;
-            string previous = Installation.Upgrade(target,PatchSource());
-            UseCopy(target);
-            MessageBox.Show(this,previous == null ? "已是相同版本。" : "更新完成。舊檔保留在\r\n"+previous);
+        var download = Command("下載新版",183,141,174,delegate {
+            string dest;
+            using (var picker = new FolderBrowserDialog { Description="選擇新版套件的存放位置，請保留舊啟動器和副本。" })
+            {
+                if (picker.ShowDialog(this)!=DialogResult.OK) return;
+                dest=picker.SelectedPath;
+            }
+            string exe=null;
+            CopyWithProgress("ZIP",p=>exe=latest.Download(dest,p),false,"下載並驗證 "+latest.Version);
+            string dir=Path.GetDirectoryName(exe);
+            bool review=Directory.Exists(target);
+            if (review) File.WriteAllText(Path.Combine(dir,"WC3-ZH.copy.txt"),Path.GetFullPath(target),Encoding.UTF8);
+            if (!Confirm("SHA-256 驗證通過。開啟新版啟動器並關閉本視窗？\r\n"+exe+
+                (review ? "\r\n\r\n請在新版確認副本並按「套用並切換」。" : ""))) return;
+            Process.Start(new ProcessStartInfo(exe,review ? "--review-update" : "") { WorkingDirectory=dir });
+            Close();
         },true);
-        apply.Enabled = false;
-        Action check = delegate {
-            apply.Enabled = false;
-            int count = Installation.Changes(target,PatchSource()).Length;
-            statusText.Text = target + "\r\n" + (count==0 ? "與本機套件相同。" : count+" 個中文化檔案有版本差異。");
-            apply.Enabled = count>0;
-        };
-        Command("選擇舊副本",0,250,166,delegate {
-            string path = Pick("選擇已安裝的中文副本");
-            if (path != null) { target = path; check(); }
+        download.Enabled=false;
+        Command("檢查更新",0,141,171,delegate {
+            download.Enabled=false;
+            try { CopyWithProgress("",p=>latest=OnlineRelease.Check(),false,"正在檢查正式版"); }
+            catch (Exception ex)
+            {
+                online.Text="無法檢查更新。可到發行頁下載，或使用下方本機套件。";
+                throw new IOException("無法取得 GitHub 發行資訊。\r\n"+ex.Message);
+            }
+            download.Enabled=latest.Version>new Version(VersionNumber);
+            online.Text="最新正式版 "+latest.Version+(download.Enabled ? "　可下載至新資料夾，保留目前套件。" : "　目前無較新版本。");
         });
-        Command("檢查更新",177,250,177,check).Enabled=Directory.Exists(game);
-        Info("關於《銀河飛將 III》正體中文化",316,34,true);
-        Info("玩家社群中文化計畫  ·  Wing Commander III: Heart of the Tiger\r\n支援 30 週年版，可切換母帶升頻版與原始母帶版影片。\r\n使用 wc3enh、粉圓體與 Fusion Pixel。遊戲與影片由玩家自行提供。",356,80);
+        Command("發行說明 ↗",369,141,191,()=>Process.Start(OnlineRelease.Latest));
+
+        Info("本機套件與中文副本",195,30,true);
+        var statusText=Info("",228,60);
+        var undo=Command("還原上次更新",365,349,195,delegate {
+            if (!Confirm("還原上次套用前的中文化檔案？存檔與設定會保留。\r\n"+target+
+                         "\r\n\r\n完成後將關閉啟動器，請使用對應的舊版套件。")) return;
+            Installation.UndoPatch(target);
+            MessageBox.Show(this,"已還原。請從對應版本的啟動器開啟這份副本。");
+            Close();
+        });
+        var apply=Command("套用並切換",365,296,195,delegate {
+            if (!Confirm("套用本機 "+VersionNumber+" 套件並切換至下列副本？\r\n"+target+
+                "\r\n\r\n會保留被替換的檔案。舊副本若沒有版本紀錄，請先確認套件較新。")) return;
+            string previous=Installation.Upgrade(target,PatchSource());
+            UseCopy(target);
+            MessageBox.Show(this,previous==null ? "檔案相同，已切換副本。" : "更新完成。備份位置\r\n"+previous);
+        },true);
+        foreach (Button action in new[]{download,apply,undo})
+            action.Paint += (sender,e) => {
+                if (!action.Enabled) PaintDisabled(action,e.Graphics);
+            };
+        Action check=delegate {
+            undo.Enabled=apply.Enabled=false;
+            if (!Directory.Exists(target)) { statusText.Text="請選擇要更新的中文副本。"; return; }
+            try
+            {
+                undo.Enabled=Installation.PreviousPatch(target)!=null;
+                int count=Installation.Changes(target,PatchSource()).Length;
+                var version=Installation.CopyVersion(target);
+                statusText.Text=(version==null ? "舊版或未標記" : "副本 "+version)+
+                    (count==0 ? "　檔案與本機套件相同" : "　需更新或補回 "+count+" 個檔案")+"\r\n"+target;
+                apply.Enabled=count>0 || target!=game || saves==null || version!=new Version(VersionNumber);
+            }
+            catch (Exception ex) { statusText.Text=ex.Message; }
+        };
+        Command("選擇舊副本",0,296,171,delegate {
+            string selected=Pick("選擇已安裝的中文副本");
+            if (selected!=null) { target=selected; check(); }
+        });
+        Command("驗證本機檔案",183,296,170,check);
+        Caption(extra,"還原只適用於本版起建立的更新備份。",0,350,355,40,15,Muted);
+        check();
+        Info("《銀河飛將 III》正體中文化　·　玩家社群計畫",404,34,true);
         Command("字型授權",0,448,168,() => Process.Start("explorer.exe","\""+Path.Combine(PatchSource(),@"zh-TW\fonts")+"\""));
         Command("wc3enh 授權",180,448,182,() => Process.Start("notepad.exe","\""+Path.Combine(PatchSource(),@"License_Files\wc3enh-MIT.txt")+"\""));
     }

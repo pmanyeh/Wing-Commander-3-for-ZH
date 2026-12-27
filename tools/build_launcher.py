@@ -120,6 +120,7 @@ def main():
     icon = ROOT / "src/launcher/WC3-ZH.ico"
     common = [csc, "/nologo", "/codepage:65001", "/platform:x86", "/optimize+",
               "/r:System.IO.Compression.dll", "/r:System.IO.Compression.FileSystem.dll",
+              "/r:System.Runtime.Serialization.dll",
               f"/win32icon:{icon}", f"/resource:{icon},WC3-ZH.ico",
               f"/resource:{manifest},files.tsv"]
     launcher = sorted((ROOT / "src/launcher").glob("*.cs"))
