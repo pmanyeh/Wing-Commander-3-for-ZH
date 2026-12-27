@@ -1,17 +1,36 @@
-# 《銀河飛將 III》正體中文版 macOS 安裝包
+# Apple 晶片 Mac 的 Wine 測試包
 
-把 GOG／Steam 的 Windows 版 30 週年紀念版裝到 Apple 晶片的 Mac，並套用 [pmanyeh 的正體中文化](https://github.com/pmanyeh/Wing-Commander-3-for-ZH)。
-原理、手動步驟與測試範圍都在 `package/安裝與使用說明.html`。
+感謝 [IsleFan 的 PR #1](https://github.com/pmanyeh/Wing-Commander-3-for-ZH/pull/1) 提供原始安裝方案、Wine 相容性修正與 M5 Max 測試紀錄。此版本與 CrossOver 版分開安裝，仍待 Mac 實機驗證。
 
-| 路徑 | 說明 |
-| --- | --- |
-| `build_package.sh` | 打包腳本，輸出 `build/macos-package/WC3-ZH-<版本>-macOS.zip` 與 `.sha256` |
-| `package/1_安裝.command` | 安裝程式 |
-| `package/2_啟動 中文版.command`、`3_啟動 英文版.command` | 啟動檔 |
-| `package/runtime/tools/env.sh` | 共用環境變數與啟動函式 |
-| `package/runtime/licenses/README.txt` | 第三方元件與授權 |
+## 給試玩者
 
-中文化出新版時：`macos/build_package.sh <版本> <Mac zip 的 SHA-256>`，重算說明第六節步驟 6 的 `wc3en.dll` 位置與檢查碼，並重新完整測試一次。
+需要 Apple 晶片、macOS 15 以上、Rosetta 2、APFS 磁碟及自備的 Windows 30 週年版。建議預留 13 GB，使用 GOG 離線安裝檔時預留 28 GB。取得測試 ZIP 後先比對發行頁的 SHA-256，解壓縮到新的獨立資料夾，開啟隨附的「安裝與使用說明.html」。請勿用舊版單一腳本覆蓋新版。
 
-遊戲、中文化、Wine 引擎與 DXMT 都不打包，由安裝程式在使用者電腦上下載並核對 SHA-256。
-中文化由原作者 pmanyeh 製作，安裝包不夾帶譯文。安裝程式會在使用者的副本修補 `wc3en.dll`（Wine 相容性，見說明第六節步驟 6），找不到要修補的位置時會停止安裝。
+首次安裝從上游取得 Wine、Wine Staging、DXMT 與中文化，選擇離線安裝檔時另下載 innoextract。所有下載先核對 SHA-256。可事先將相同檔名的原始壓縮檔放入「下載項目」。[來源及授權說明](package/runtime/licenses/README.txt)
+
+### 發布後請協助測試
+
+- 記錄機型、macOS、商店、來源類型、測試包 SHA-256，以及首次啟動的 macOS 提示。請勿停用系統安全功能。
+- 在空資料夾安裝，分別啟動中英文版。確認任務簡報、字幕、控制器、聲音及按鍵。確認原始遊戲檔案沒有改變。
+- 兩版分別建立不同進度，退出後重開讀取。備份後在同一資料夾重新安裝，再確認進度、索引與控制器設定。
+- 試飛途中播放通訊、進出大氣層、切入劇情影片，分別測試全螢幕與視窗切換。請區分卡住、黑畫面、直接退出，記錄發生前最後一個動作。
+- 發生問題時，重開前先保留終端機訊息與「遊戲紀錄.log」。請遮住個資，不要上傳遊戲或影片。
+
+## 維護與建置
+
+先將已核對的 CrossOver ZIP 放到 `build/release/<版本>/`。從專案根目錄執行以下指令，Python 3 建置可在 Windows 或 Mac 完成。
+
+```sh
+bash macos/test_install.sh
+python3 macos/build_package.py
+```
+
+預設使用 1.0.0。新版本使用 `python3 macos/build_package.py <版本> <Mac原包SHA256> <修補後DLL的SHA256>`。先獨立檢查 DLL 兩處相容性修改，再提供核准的結果。若重新編譯後已移除這段執行階段程式碼，應一併移除安裝端修補與建置檢查。不要直接沿用舊雜湊。
+
+輸出位於 `build/macos-package/`，包含 ZIP 與 .zip.sha256。只打包明列的腳本和文件。發布時請保留相同版本的 CrossOver ZIP，Wine 安裝器會從該版本的 GitHub Release 下載。若只是改版安裝器，請標明所配對的中文化版本及測試包檢查碼。
+
+## 技術紀錄
+
+1.0.0 的 wc3en.dll 在檔案位移 0x58BF8、0x572DE 各有一處匹配。兩段特徵也分別出現在本機 MSVC 14.51.36231 x86 libconcrt.lib。上游 input.h 和 input_joystick.cpp 使用 concurrency::critical_section。這是後續移除相依性的調查方向，尚未驗證替換鎖的行為或 Mac 啟動結果。Windows 與 CrossOver 的 DLL 維持原樣。
+
+Wine 副本預設關閉增強音樂。原作者測到的是切出全螢幕卡死，尚無法判定與其他平台的飛行轉影片閃退同源。

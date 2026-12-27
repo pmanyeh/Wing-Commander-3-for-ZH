@@ -14,6 +14,8 @@ ENDIR="$WINEPREFIX/drive_c/GOG Games/Wing Commander III/Kilrathi_Saga"   # 英�
 ZHDIR="$WINEPREFIX/drive_c/WC3-ZH-@VERSION@"                              # 正體中文版
 
 play() {  # play <遊戲資料夾>
+    mkdir "$ROOT/.install-lock" 2>/dev/null || { echo "遊戲或安裝程序仍在執行，請查看說明第四節"; exit 1; }
+    trap 'rmdir "$ROOT/.install-lock"' EXIT
     if [ ! -f "$1/WC3W.EXE" ]; then
         osascript -e 'display alert "尚未安裝" message "請先執行「1_安裝.command」。"' >/dev/null 2>&1
         echo "尚未安裝，請先執行「1_安裝.command」"; exit 1
@@ -21,6 +23,11 @@ play() {  # play <遊戲資料夾>
     cd "$1" || exit 1
     echo "遊戲執行中，請勿關閉此視窗（遊戲內按 Command+X 再按 Y 離開）"
     DXMT_LOG_PATH=none wine WC3W.EXE '/movies_path=Master_FMVs_Upscaled\' >"$ROOT/遊戲紀錄.log" 2>&1
-    wineserver -k
+    status=$?
+    wineserver -w
+    if [ "$status" != 0 ]; then
+        echo "遊戲異常結束（$status），請查看遊戲紀錄.log"
+        exit "$status"
+    fi
     echo "已結束，可以關閉此視窗"
 }

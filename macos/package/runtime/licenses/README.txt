@@ -22,17 +22,22 @@
    內含 wc3enh（MIT，見 runtime/WC3-ZH/Patch/License_Files/wc3enh-MIT.txt）、
    粉圓體與 Fusion Pixel 字型（SIL OFL 1.1，見 runtime/WC3-ZH/Patch/zh-TW/fonts）。
 
-【隨安裝包附帶】
+【下列元件同樣由安裝程式向上游取得，沒有放進發行 ZIP】
 
 4. Wine 引擎所需的函式庫 — runtime/wine/sk10/libs
    FreeType、MoltenVK、GStreamer、GLib、GnuTLS、SDL2 等，取自 WineHQ macOS 套件 11.21
-   （https://github.com/Gcenx/macOS_Wine_builds），未修改；各自依其原專案授權
+   （https://github.com/Gcenx/macOS_Wine_builds），函式庫取自 wine-staging-11.21-osx64.tar.xz，保留於 runtime/downloads 供查閱上游文件。
+   來源：https://github.com/Gcenx/macOS_Wine_builds/releases/tag/11.21
+   各自依其原專案授權
    （FTL/GPLv2、Apache 2.0、LGPL、zlib 等）。
 
-5. innoextract 1.9 — runtime/tools/innoextract.exe
-   授權：zlib；內含 Boost、liblzma、libstdc++ 執行期，授權全文見 licenses/innoextract/
+5. innoextract 1.9 — 僅選 GOG 離線安裝檔時，解至暫存資料夾
+   授權：zlib；內含 Boost、liblzma、libstdc++ 執行期，授權全文見 innoextract-1.9-windows.zip 的 license/
    來源：https://github.com/dscharrer/innoextract/releases/tag/1.9 （官方 Windows 版，未修改）
 
 【對遊戲檔案的改動】
    只改使用者自己電腦上的副本：WC3W.EXE 與 XANLIB.DLL 各 1 個位元組（補上 NX 相容旗標，修正卡頓）。
+   另在中文版副本調整 wc3en.dll 兩處共 8 個位元組，處理 Wine 的 CPU 群組資訊相容性。
    原始遊戲資料夾不會被更動。
+
+Mac Wine 方案與原始腳本由 IsleFan 貢獻：https://github.com/pmanyeh/Wing-Commander-3-for-ZH/pull/1

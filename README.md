@@ -47,6 +47,10 @@
 
 Mac 啟動器採用原生 arm64，遊戲由 CrossOver 執行。啟動器已通過自動化建置與模擬安裝測試，**完整遊戲流程仍待 Mac 實機驗證**。目前採本機簽章，尚無 Apple Developer ID 簽章或公證。若 macOS 阻擋執行，請保留安全設定並回報提示內容。
 
+### Mac 免 CrossOver 方案（實驗中）
+
+感謝 [IsleFan](https://github.com/pmanyeh/Wing-Commander-3-for-ZH/pull/1) 提供 Apple 晶片 Mac 的 [Wine 安裝方式](macos/README.md)。需要 macOS 15 以上及 Rosetta 2。這是獨立的測試包，安裝時會從上游下載 Wine、DXMT 與相關工具。整合版仍待實機驗證，現有 CrossOver 安裝方式不變。
+
 ## 除了中文化，還能做什麼？
 
 | 想做的事 | 操作方式 |
@@ -74,7 +78,7 @@ Windows 啟動器另有**影片鑑賞室**，可搜尋中文台詞或影片編�
 
 請附上套件版本、作業系統、商店來源、任務或場景、重現步驟與截圖。翻譯或字幕問題若能附上一句台詞，更容易定位片段。
 
-Windows 可在「疑難排解」匯出報告。Mac 請一併提供晶片型號、CrossOver 版本與圖形後端。分享前請遮住個人資訊，請勿上傳原版遊戲或影片。
+Windows 可在「疑難排解」匯出報告。Mac 請一併提供晶片型號、CrossOver 版本與圖形後端，或 Wine 測試包版本與「遊戲紀錄.log」末段。分享前請遮住個人資訊，請勿上傳原版遊戲或影片。
 
 ## 致謝與授權
 
