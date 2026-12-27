@@ -26,6 +26,7 @@ mkdir "$lab/mock"
 printf '#!/bin/bash\nprintf 404\nexit 22\n' > "$lab/mock/curl"
 chmod +x "$lab/mock/curl"
 if HOME="$lab" PATH="$lab/mock:$PATH" bash check.command --yes > failure.log 2>&1; then exit 1; fi
+cat failure.log
 grep -F 'HTTP 404' failure.log
 if grep -F '檢查碼不符' failure.log; then exit 1; fi
 HOME="$lab" bash check.command --yes

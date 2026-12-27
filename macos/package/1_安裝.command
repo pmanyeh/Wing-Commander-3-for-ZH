@@ -50,15 +50,15 @@ get() {
     local d http
     for d in "$DL" "$ROOT" "$HOME/Downloads"; do
         if [ -f "$d/$2" ] && sha_ok "$d/$2" "$4"; then
-            say "$1：使用已下載的 $d/$2"; GOT="$d/$2"; return
+            say "${1}：使用已下載的 $d/$2"; GOT="$d/$2"; return
         fi
     done
-    say "$1：下載 $2 …"
+    say "${1}：下載 $2 …"
     mkdir -p "$DL" || fail "無法建立下載目錄"
     if ! http=$(curl -q -L --fail --retry 2 --progress-bar -w '%{http_code}' -o "$WORK/download" "$3"); then
-        fail "下載失敗（$1，HTTP $http）。請回報此網址與錯誤碼：$3"
+        fail "下載失敗（${1}，HTTP ${http}）。請回報此網址與錯誤碼：$3"
     fi
-    [ "$http" = 200 ] || fail "未取得完整檔案（$1，HTTP $http）：$3"
+    [ "$http" = 200 ] || fail "未取得完整檔案（${1}，HTTP ${http}）：$3"
     sha_ok "$WORK/download" "$4" || fail "$1 的檢查碼不符，已捨棄。請重新執行安裝。"
     mv "$WORK/download" "$DL/$2" || fail "無法儲存下載檔"
     sha_ok "$DL/$2" "$4" || fail "下載快取核對失敗"
@@ -72,7 +72,7 @@ echo "==== 《銀河飛將 III》正體中文版 macOS 安裝 ===="
 
 # 1. 系統檢查（DXMT 0.81 的 winemetal.so 要求 macOS 15 以上）
 OSV=$(sw_vers -productVersion)
-[ "${OSV%%.*}" -ge 15 ] || fail "需要 macOS 15 Sequoia 以上（目前 $OSV）"
+[ "${OSV%%.*}" -ge 15 ] || fail "需要 macOS 15 Sequoia 以上（目前 ${OSV}）"
 [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ] || fail "只支援 Apple 晶片（M1 以後）的 Mac"
 /sbin/mount | grep -F "$(df "$ROOT" | awk 'END{print $1}') on " | grep -q '(apfs' || fail "請把安裝包放在 Mac 內建磁碟（或 APFS 格式的磁碟）再安裝"
 say "macOS ${OSV}，Apple 晶片"

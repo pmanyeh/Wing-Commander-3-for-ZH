@@ -26,7 +26,7 @@ play() {  # play <遊戲資料夾>
     status=$?
     wineserver -w
     if [ "$status" != 0 ]; then
-        echo "遊戲異常結束（$status），請查看遊戲紀錄.log"
+        echo "遊戲異常結束（${status}），請查看遊戲紀錄.log"
         exit "$status"
     fi
     echo "已結束，可以關閉此視窗"
