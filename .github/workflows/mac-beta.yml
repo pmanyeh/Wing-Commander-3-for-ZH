@@ -44,11 +44,18 @@ jobs:
           curl -fsSL --retry 3 "https://github.com/pmanyeh/Wing-Commander-3-for-ZH/releases/download/v1.0.0/$kit" -o "build/release/1.0.0/$kit"
           python3 macos/build_package.py
           cp build/macos-package/WC3-ZH-1.0.0-macOS.zip dist/
-          unzip -q "build/release/1.0.0/$kit" -x 'WC3-ZH.app/*' -d verify
-          (cd verify && zip -qr ../dist/WC3-ZH-1.0.0-CrossOver-Test.zip .)
-          unzip -q dist/WC3-ZH-1.0.0-CrossOver-Test.zip -d final
+          python3 - "build/release/1.0.0/$kit" <<'PY'
+          import sys
+          from zipfile import ZipFile
+          with ZipFile(sys.argv[1]) as kit, ZipFile("MacHelper.zip") as helper, ZipFile("dist/WC3-ZH-1.0.0-CrossOver-Test.zip", "w") as out:
+              for source, app in ((helper, True), (kit, False)):
+                  for entry in source.infolist():
+                      if entry.filename.startswith("WC3-ZH.app/") == app:
+                          out.writestr(entry, source.read(entry))
+          PY
+          ditto -x -k dist/WC3-ZH-1.0.0-CrossOver-Test.zip final
           codesign --verify --strict --verbose=2 final/WC3-ZH.app
-          unzip -q dist/WC3-ZH-1.0.0-macOS.zip -d wine
+          ditto -x -k dist/WC3-ZH-1.0.0-macOS.zip wine
           test -x wine/WC3-ZH-1.0.0-macOS/1_安裝.command
           (cd dist && shasum -a 256 *.zip | tee SHA256SUMS.txt)
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
