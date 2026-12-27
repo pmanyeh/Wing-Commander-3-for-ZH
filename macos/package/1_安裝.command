@@ -47,16 +47,18 @@ sha_ok() { [ "$(shasum -a 256 "$1" 2>/dev/null | cut -d' ' -f1)" = "$2" ]; }
 # get <說明> <檔名> <網址> <sha256>：找已下載的檔案，沒有就下載；路徑放在 GOT
 DL="$RT/downloads"
 get() {
-    local d
+    local d http
     for d in "$DL" "$ROOT" "$HOME/Downloads"; do
         if [ -f "$d/$2" ] && sha_ok "$d/$2" "$4"; then
             say "$1：使用已下載的 $d/$2"; GOT="$d/$2"; return
         fi
     done
     say "$1：下載 $2 …"
-    mkdir -p "$DL"
-    curl -L --fail --retry 2 --progress-bar -o "$WORK/download" "$3" ||
-        fail "下載失敗（$1）。請確認網路後重試，或用瀏覽器下載 $3 ，放進「下載項目」後重新執行安裝。"
+    mkdir -p "$DL" || fail "無法建立下載目錄"
+    if ! http=$(curl -q -L --fail --retry 2 --progress-bar -w '%{http_code}' -o "$WORK/download" "$3"); then
+        fail "下載失敗（$1，HTTP $http）。請回報此網址與錯誤碼：$3"
+    fi
+    [ "$http" = 200 ] || fail "未取得完整檔案（$1，HTTP $http）：$3"
     sha_ok "$WORK/download" "$4" || fail "$1 的檢查碼不符，已捨棄。請重新執行安裝。"
     mv "$WORK/download" "$DL/$2" || fail "無法儲存下載檔"
     sha_ok "$DL/$2" "$4" || fail "下載快取核對失敗"
@@ -73,7 +75,7 @@ OSV=$(sw_vers -productVersion)
 [ "${OSV%%.*}" -ge 15 ] || fail "需要 macOS 15 Sequoia 以上（目前 $OSV）"
 [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ] || fail "只支援 Apple 晶片（M1 以後）的 Mac"
 /sbin/mount | grep -F "$(df "$ROOT" | awk 'END{print $1}') on " | grep -q '(apfs' || fail "請把安裝包放在 Mac 內建磁碟（或 APFS 格式的磁碟）再安裝"
-say "macOS $OSV，Apple 晶片"
+say "macOS ${OSV}，Apple 晶片"
 if ! arch -x86_64 /usr/bin/true 2>/dev/null; then
     if [ "$YES" = 1 ] || [ "$(ask "這台 Mac 尚未安裝 Rosetta 2（執行 Wine 必需）。要現在安裝嗎？" "安裝" "取消")" = "安裝" ]; then
         softwareupdate --install-rosetta --agree-to-license || fail "Rosetta 2 安裝失敗"

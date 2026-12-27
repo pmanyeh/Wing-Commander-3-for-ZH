@@ -43,6 +43,7 @@ jobs:
           mkdir -p build/release/1.0.0 dist
           curl -fsSL --retry 3 "https://github.com/pmanyeh/Wing-Commander-3-for-ZH/releases/download/v1.0.0/$kit" -o "build/release/1.0.0/$kit"
           python3 macos/build_package.py
+          bash macos/test_downloads.sh build/macos-package/WC3-ZH-1.0.0-macOS.zip
           cp build/macos-package/WC3-ZH-1.0.0-macOS.zip dist/
           python3 - "build/release/1.0.0/$kit" <<'PY'
           import sys
