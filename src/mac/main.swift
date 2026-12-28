@@ -1,4 +1,5 @@
 import AppKit
+import Darwin
 
 func ask(_ title: String, _ info: String, _ buttons: [String]) -> Int {
     let alert = NSAlert()
@@ -209,6 +210,10 @@ func wineInstall(_ kit: WineKit) throws -> Bool {
     process.executableURL = URL(fileURLWithPath: "/bin/bash")
     process.arguments = [kit.installer.path, "--source", selected.path]
     process.currentDirectoryURL = kit.root
+    var env = ProcessInfo.processInfo.environment
+    env["WC3_GUI"] = "1"
+    env["PATH"] = "/usr/bin:/bin:/usr/sbin:/sbin"
+    process.environment = env
     let log = kit.root.appendingPathComponent("安裝紀錄.log")
     try Data().write(to: log, options: .atomic)
     let output = try FileHandle(forWritingTo: log)
@@ -239,7 +244,7 @@ func winePlay(_ kit: WineKit, game: URL, args: [String]) throws {
     let server = try kit.process("wineserver", at: game, args: ["-w"])
     try kit.requireIdle()
     try fm.createDirectory(at: kit.lock, withIntermediateDirectories: false)
-    defer { try? fm.removeItem(at: kit.lock) }
+    defer { _ = rmdir(kit.lock.path) }
     let log = kit.root.appendingPathComponent("遊戲紀錄.log")
     try Data().write(to: log, options: .atomic)
     let output = try FileHandle(forWritingTo: log)
@@ -308,9 +313,21 @@ func gameMenu(_ game: URL, source: URL?, inventory: Inventory, wine: WineKit? = 
         let action = menu.runModal().rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue
         guard names.indices.contains(action) else { return }
         if action == 2 { NSWorkspace.shared.open(game); continue }
-        if action == 3 { try settings(game,from:source,inventory:inventory); continue }
+        if action == 3 {
+            if let kit = wine {
+                try kit.requireIdle()
+                try fm.createDirectory(at:kit.lock,withIntermediateDirectories:false)
+                defer { _ = rmdir(kit.lock.path) }
+                try settings(game,from:nil,inventory:inventory)
+            } else {
+                try settings(game,from:source,inventory:inventory)
+            }
+            continue
+        }
         if let kit = wine {
             if action == 4 {
+                try verify(kit.english.appendingPathComponent("WC3W.EXE"),inventory.game["WC3W.EXE"]!)
+                try verify(kit.english.appendingPathComponent("wc3en.dll"),inventory.game["wc3en.dll"]!)
                 try winePlay(kit,game:kit.english,args:launchArguments(bottle:nil,slot:nil,disc:1,mitchell:false))
                 return
             }
