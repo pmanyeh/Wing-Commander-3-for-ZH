@@ -61,16 +61,20 @@ kbd { font-family: inherit; border: 1px solid var(--line); border-bottom-width: 
   </td></tr>
 </table>
 
-<h2>二、一鍵安裝</h2>
+<h2>二、使用 Mac 啟動器</h2>
 <ol>
   <li><b>放好安裝包。</b>把解壓縮後的 <code>WC3-ZH-@VERSION@-macOS</code> 資料夾移到想長期存放的位置，例如個人資料夾裡的 <code>Games</code>。遊戲會直接裝在這個資料夾裡。請避開會同步到 iCloud 的「桌面」和「文件」。</li>
-  <li><b>執行安裝程式。</b>打開「應用程式 → 工具程式 → 終端機」，輸入 <code>bash</code> 加一個空格，再把 <code>1_安裝.command</code> 從 Finder 拖進視窗，按 <kbd>Return</kbd>。</li>
-  <li><b>選擇遊戲。</b>在跳出的視窗選「遊戲資料夾」或「GOG 安裝檔」，指定位置。如果 macOS 詢問是否允許終端機取用「下載項目」等資料夾，請按「允許」。</li>
-  <li><b>等待完成。</b>看到「安裝完成」後，雙擊 <code>2_啟動 中文版.command</code> 就能玩。</li>
+  <li><b>執行安裝程式。</b>開啟套件內的 <code>WC3-ZH.app</code>，選「Wine（免費）」→「安裝遊戲」。保留 app、安裝腳本和 runtime 在同一層。試用包內的 CrossOver ZIP 請保留原檔，不必解壓縮或購買 CrossOver。</li>
+  <li><b>選擇遊戲。</b>選「選擇遊戲資料夾」或「選擇 GOG 安裝檔」指定來源。請留意 Rosetta 與資料夾權限提示。</li>
+  <li><b>等待完成。</b>完成後在遊戲選單選「開始新遊戲」或「讀取存檔」。之後請由 WC3-ZH.app 進入。</li>
 </ol>
 <p class="muted">本測試包未經 Apple 公證，請先核對發行頁的 SHA-256。安裝程式會保留 macOS 安全設定。若系統阻擋啟動，請先確認來源並記下提示與檔名，勿全面解除隔離。</p>
 
 <h2>三、開始玩</h2>
+<p>先前已裝好 1.0.0 或 1.0.1 的玩家，選「Wine（免費）」→「選擇其他 Wine 套件」，指定含 <code>1_安裝.command</code>、<code>runtime</code> 及 <code>prefix</code> 的舊資料夾，核對路徑後進入選單。原進度仍在原處。選「重新安裝」會執行該資料夾的安裝腳本。</p>
+<p>「讀取存檔」請選 00000000.WSG 至 00000099.WSG，略過索引。「飛行與遊戲設定」可以調整操控裝置、通訊底色、滑鼠、艦內轉場和影片版本。首次切換原始母帶時需選擇含 Master_FMVs_Source 的原版資料夾並預留 6 GB。Wine 版停用增強音樂。密技只對本次中文遊戲生效。</p>
+<p>若要使用 CrossOver，請在第一個視窗選「CrossOver」，再指定含 Files.tsv 及 Patch 的 CrossOver 套件目錄。不同環境各自保留遊戲和存檔。</p>
+<p>原有腳本仍可使用，直接執行啟動腳本會使用母帶升頻版。</p>
 <table>
   <tr><th>檔案</th><th>用途</th></tr>
   <tr><td><code>2_啟動 中文版.command</code></td><td>正體中文版</td></tr>
@@ -82,7 +86,7 @@ kbd { font-family: inherit; border: 1px solid var(--line); border-bottom-width: 
   <li><b>Alt 鍵在 Mac 上是 <kbd>Command</kbd>。</b>手冊裡的 Alt 組合都改按 Command，Option 沒有作用。</li>
   <li><b>離開遊戲</b>：在艦內場景按 <kbd>Command</kbd>＋<kbd>X</kbd>，再按 <kbd>Y</kbd>。影片播放時按了沒有反應，先用 <kbd>Esc</kbd> 跳過影片。</li>
   <li><b>字幕語言請保持 English。</b>中文字幕是裝在英文字幕的位置，改成其他語言就看不到中文。</li>
-  <li>遊戲執行時，不要關閉一起出現的終端機視窗。</li>
+  <li>遊戲執行時請保留啟動器。使用備用腳本時請不要關閉終端機。</li>
 </ul>
 </div>
 <table>
@@ -100,7 +104,7 @@ kbd { font-family: inherit; border: 1px solid var(--line); border-bottom-width: 
 <ul>
   <li><b>中文版存檔</b>：<code>prefix/drive_c/WC3-ZH-@VERSION@</code> 裡的 <code>*.WSG</code>。備份時把所有 <code>.WSG</code> 檔一起複製，包含索引 <code>WSG_NDX.WSG</code>。</li>
   <li><b>英文版存檔</b>：<code>prefix/drive_c/users/你的帳號/AppData/Roaming/wc3w_en</code>。</li>
-  <li><b>重新安裝</b>：再執行一次 <code>1_安裝.command</code>，同一資料夾重裝會帶回存檔和設定，增強音樂會關閉，中文版也會重新設定字幕與存檔位置。重裝前請先關閉遊戲、備份進度。換檔失敗時會嘗試還原。</li>
+  <li><b>重新安裝</b>：從遊戲選單按「重新安裝」，同一資料夾重裝會帶回存檔和設定，增強音樂會關閉，中文版也會重新設定字幕與存檔位置。重裝前請先關閉遊戲、備份進度。換檔失敗時會嘗試還原。</li>
   <li><b>安裝中斷</b>：看到安裝鎖提示時，先確認沒有安裝程序在執行。在 Finder 按 Command＋Shift＋句點顯示隱藏項目。先備份整個 prefix，檢查 drive_c 下的 wc3-install.* 目錄。若有 old-zh 或 old-en，請保留並優先核對其中的存檔。確認兩份遊戲目錄和進度完整後，才移除安裝包根目錄的空資料夾 .install-lock。若不確定，請保留所有檔案並回報。</li>
   <li><b>換新版</b>：解壓縮到新的資料夾。關閉遊戲後，將所有中文版 .WSG 與索引一起複製到新副本。確認讀檔正常後再移除舊版。</li>
   <li><b>移除</b>：備份存檔後，刪除整個安裝包資料夾即可。沒有檔案安裝到其他地方（Rosetta 2 除外）。</li>
@@ -115,7 +119,7 @@ kbd { font-family: inherit; border: 1px solid var(--line); border-bottom-width: 
   <tr><td>影片字幕變成方框</td><td>重新執行 <code>1_安裝.command</code>，它會重新登記字型。</td></tr>
   <tr><td>影片一頓一頓</td><td>通常是遊戲檔案被換回原版。重新執行 <code>1_安裝.command</code> 會再次修正。</td></tr>
   <tr><td>切出全螢幕後卡住不動</td><td>本版預設關閉增強音樂。若仍發生，請回報場景與切換方式。</td></tr>
-  <tr><td>遊戲沒有出現</td><td>請保留終端機訊息與遊戲紀錄.log，分享前遮住個人資料。</td></tr>
+  <tr><td>遊戲沒有出現</td><td>請保留安裝紀錄.log、終端機訊息與遊戲紀錄.log，分享前遮住個人資料。</td></tr>
 </table>
 
 <h2>六、安裝流程與相容性調整</h2>

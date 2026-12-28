@@ -49,7 +49,9 @@ Mac 啟動器採用原生 arm64，遊戲由 CrossOver 執行。啟動器已通�
 
 ### Mac 免 CrossOver 方案（實驗中）
 
-感謝 [IsleFan](https://github.com/pmanyeh/Wing-Commander-3-for-ZH/pull/1) 提供 Apple 晶片 Mac 的 [Wine 安裝方式](macos/README.md)。需要 macOS 15 以上及 Rosetta 2。這是獨立的測試包，安裝時會從上游下載 Wine、DXMT 與相關工具。整合版仍待實機驗證，現有 CrossOver 安裝方式不變。
+感謝 [IsleFan](https://github.com/pmanyeh/Wing-Commander-3-for-ZH/pull/1) 提供 Apple 晶片 Mac 的 [Wine 安裝方式](macos/README.md)。需要 macOS 15 以上及 Rosetta 2。1.0.1 候選版兩套 Mac 下載包都附上原生 **WC3-ZH.app**。開啟後選「Wine（免費）」或「CrossOver」，各自保留存檔及設定。Wine 版會從上游下載 Wine、DXMT 與相關工具，原有腳本仍可使用。整合版仍待實機驗證。
+
+已有 Wine 版的玩家可選「Wine（免費）」→「選擇其他 Wine 套件」，指定原來含 `1_安裝.command`、`runtime` 和 `prefix` 的資料夾。若使用試用包全新安裝，請保留內附的 CrossOver ZIP，不必另購 CrossOver。
 
 ## 除了中文化，還能做什麼？
 

@@ -8,11 +8,14 @@ Apple 晶片 Mac  /  macOS 13 以上  /  CrossOver
   • 啟動器採用本機簽章，沒有 Apple Developer ID 簽章或公證。若 macOS 阻擋執行，
     請核對來源並回報提示，保留原有安全設定。完整遊戲流程仍待 Mac 實機驗證。
 
+這套啟動器也能選擇 Wine（免費）。請另備 Wine 套件，選擇含 runtime 和 1_安裝.command 的資料夾。
+兩種模式的副本與進度分開保存。以下說明適用 CrossOver。
+
 第一次使用
   1. 將 CrossOver.app 放在系統或個人的「應用程式」資料夾。
      在同一個容器的 C 槽安裝原版。先確認開場及飛行甲板可正常顯示，再關閉遊戲。
   2. 用 Finder 完整解壓縮。保留 WC3-ZH.app、Files.tsv、Patch 在同一層。
-     開啟 WC3-ZH.app。如需選擇套件資料夾，請選包含 Files.tsv 的目錄。
+     開啟 WC3-ZH.app 並選「CrossOver」。如需選擇套件資料夾，請選包含 Files.tsv 的目錄。
   3. 在 CrossOver 選擇遊戲所在容器，按 Open C: Drive。在 Finder 找到原版遊戲的
      Kilrathi_Saga 資料夾，可直接拖入選取視窗。
   4. 核對容器名稱和目的地，按「建立副本」。中文版位於容器的 C:\WC3-ZH-1.0.1。

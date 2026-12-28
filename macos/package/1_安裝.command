@@ -230,6 +230,9 @@ LC_ALL=C perl -0777 -pi -e '
     END { exit($n == 2 ? 0 : 1) }' "$TX/zh/wc3en.dll" || fail "修正 wc3en.dll 失敗"
 sha_ok "$TX/zh/wc3en.dll" @DLL_SHA@ || fail "Wine 版 wc3en.dll 修正後核對失敗"
 preserve_profile "$ZHDIR" "$TX/zh" || fail "無法保留中文版進度"
+if [ -f "$ZHDIR/Master_FMVs_Source/.wc3-zh-source-v1" ]; then
+    copy "$ZHDIR/Master_FMVs_Source" "$TX/zh/Master_FMVs_Source" || fail "無法保留已匯入的原始母帶影片"
+fi
 ini_set "$TX/zh/wc3w_en.ini" UAC_AWARE 0          # 存檔放在中文版資料夾，和英文版分開
 ini_set "$TX/zh/wc3w_en.ini" ENABLE_MUSIC_ENHANCEMENTS 0   # 重新安裝會帶回舊設定，所以再設一次（原因見步驟 9）
 for f in wc3w_en.ini wc3w_en_ingame.ini; do
@@ -249,8 +252,9 @@ ini_set "$TX/en/wc3w_en.ini" ENABLE_MUSIC_ENHANCEMENTS 0
 # 12. 兩份副本皆就位才清除舊版，失敗由 EXIT 還原。
 swap_pair || fail "放置遊戲檔案失敗，將嘗試還原舊版"
 
-say "安裝完成。雙擊「2_啟動 中文版.command」開始遊戲"
+say "安裝完成。請開啟 WC3-ZH.app，選擇 Wine。"
+[ "${WC3_GUI:-0}" != 1 ] || exit 0
 [ "$YES" = 1 ] || osascript -e 'display dialog "安裝完成！
 
-請雙擊「2_啟動 中文版.command」開始遊戲。" with title "銀河飛將 III 中文版安裝" buttons {"好"} default button 1' >/dev/null 2>&1
+請開啟 WC3-ZH.app，選擇 Wine。" with title "銀河飛將 III 中文版安裝" buttons {"好"} default button 1' >/dev/null 2>&1
 exit 0

@@ -246,10 +246,64 @@ func saveDisc(_ data: Data) throws -> Int {
     return Int(data[24])
 }
 
-func launchArguments(bottle: String, slot: Int?, disc: Int, mitchell: Bool, sourceMovies: Bool = false) -> [String] {
-    var args = ["--bottle", bottle, "--cx-app", "C:\\\(folder)\\WC3W.EXE"]
+func launchArguments(bottle: String?, slot: Int?, disc: Int, mitchell: Bool, sourceMovies: Bool = false) -> [String] {
+    var args = bottle.map { ["--bottle", $0, "--cx-app", "C:\\\(folder)\\WC3W.EXE"] } ?? ["WC3W.EXE"]
     if mitchell { args.append("-mitchell") }
     if let n = slot { args += ["-c\(disc)", "-w\(n)"] }
     let movies = sourceMovies ? sourceFolder : "Master_FMVs_Upscaled"
     return args + ["/movies_path=\(movies)\\"]
+}
+
+// The Wine installer applies NX flags and a NUMA compatibility fix to private
+// copies only. Keep the original inventory strict for CrossOver installations.
+struct WineKit {
+    let root: URL
+    var prefix: URL { root.appendingPathComponent("prefix") }
+    var drive: URL { prefix.appendingPathComponent("drive_c") }
+    var engine: URL { root.appendingPathComponent("runtime/wine/sk10") }
+    var english: URL { drive.appendingPathComponent("GOG Games/Wing Commander III/Kilrathi_Saga") }
+    var installer: URL { root.appendingPathComponent("1_安裝.command") }
+    var lock: URL { root.appendingPathComponent(".install-lock") }
+    var game: URL {
+        let current = drive.appendingPathComponent(folder)
+        let old = drive.appendingPathComponent("WC3-ZH-1.0.0")
+        if !fm.fileExists(atPath: current.path) && fm.fileExists(atPath: old.appendingPathComponent("WC3W.EXE").path) {
+            return old
+        }
+        return current
+    }
+    var installed: Bool { fm.fileExists(atPath: game.appendingPathComponent("WC3W.EXE").path) }
+    var available: Bool {
+        fm.fileExists(atPath: installer.path) && fm.fileExists(atPath: root.appendingPathComponent("runtime/tools/env.sh").path)
+    }
+    func requireIdle() throws {
+        if fm.fileExists(atPath: lock.path) {
+            throw Problem("遊戲或安裝程式仍在執行。若上次操作中斷，請看安裝與使用說明第四節。")
+        }
+    }
+    func inventory() throws -> Inventory {
+        var inv = try Inventory(root.appendingPathComponent("runtime/WC3-ZH/Files.tsv"))
+        inv.game["WC3W.EXE"] = "c5cea06e240f1c229c1c4b46471e7d28c57e38b2e27f6bdd8a34cd2501a3cd8a"
+        inv.patch["wc3en.dll"] = "b12810dc7793b514ce54409ec04e1d90704a5859b3626fa1541c9279b3e64c5b"
+        inv.patch["XANLIB.DLL"] = "e79b6b05c884708f05d7fe1ebda2c9e6556a92c94f1392e77bf2adeb6bdf77ed"
+        return inv
+    }
+    func process(_ tool: String, at directory: URL, args: [String]) throws -> Process {
+        let bin = engine.appendingPathComponent("wswine.bundle/bin")
+        let exe = bin.appendingPathComponent(tool)
+        guard fm.isExecutableFile(atPath: exe.path) else { throw Problem("找不到 Wine 引擎，請重新安裝。\n\(exe.path)") }
+        var env = ProcessInfo.processInfo.environment
+        env["WINEPREFIX"] = prefix.path
+        env["WINEDLLOVERRIDES"] = "mscoree,mshtml="
+        env["WINEDEBUG"] = "-all"
+        env["DXMT_LOG_PATH"] = "none"
+        env["DYLD_FALLBACK_LIBRARY_PATH"] = engine.appendingPathComponent("libs").path + ":/usr/lib"
+        env["PATH"] = bin.path + ":" + (env["PATH"] ?? "/usr/bin:/bin")
+        let task = Process()
+        task.executableURL = exe
+        task.arguments = args
+        task.currentDirectoryURL = directory
+        task.environment = env
+        return task
+    }
 }
