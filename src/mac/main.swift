@@ -184,7 +184,7 @@ func run() throws {
     let cheat = NSButton(checkboxWithTitle: "啟用 Mitchell 密技（僅限本次）",target: nil,action: nil)
     repeat {
         let menu = NSAlert()
-        menu.messageText = "《銀河飛將 III》正體中文版 1.0.0"
+        menu.messageText = "《銀河飛將 III》正體中文版 1.0.1"
         menu.informativeText = "CrossOver 容器「\(bottle)」\n請先關閉遊戲，再調整設定或啟動。"
         menu.accessoryView = cheat
         for name in ["開始新遊戲","讀取存檔","開啟副本","飛行與遊戲設定","取消"] { menu.addButton(withTitle: name) }
