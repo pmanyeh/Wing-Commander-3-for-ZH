@@ -56,7 +56,7 @@ class Guide:
         self.text(120, 69, title, 25, "B", WHITE)
         self.text(121, 94, caption, 10, "R", SEA)
         self.box(36, 794, 523, 1, RULE)
-        self.text(36, 815, f"30 週年版    /    {self.platform.upper()}     •     1.0.0", 9, "B", MUTED)
+        self.text(36, 815, f"30 週年版    /    {self.platform.upper()}     •     1.0.1", 9, "B", MUTED)
         self.text(511, 815, f"{number:02}  /  {self.pages:02}", 9, "B", TEAL)
 
     def head(self, y, title, tag):
@@ -162,7 +162,7 @@ class Guide:
         self.head(479, "沿用舊副本或改用輕量安裝", "UPDATE")
         self.text(36, 522, "先關閉遊戲並備份。把新版解壓縮到新資料夾，用新版啟動器開啟「更新與關於」，")
         self.text(36, 542, "按「選擇舊副本」，選舊版的 Kilrathi_Saga。核對路徑後按「套用並切換」。")
-        self.text(36, 562, "若顯示中文化檔案相同，請在「遊戲檔案」按「切換中文副本」，之後用新版啟動器。")
+        self.text(36, 562, "從 1.0.1 起可按「檢查更新」查詢 GitHub，下載新版後開啟新版啟動器確認套用。")
         self.text(36, 582, "要改用輕量安裝，請先匯出存檔，再選輕量安裝並按「另建中文副本」，最後匯入存檔。")
         self.head(592, "遇到問題時", "TROUBLESHOOTING")
         self.row(630, "航速卡住", "看航速旁的提示。持續後燃請再按 Esc 下方的 ~ 鍵（不用 Shift），",
@@ -199,7 +199,7 @@ class MacGuide(Guide):
         self.step(560,"04","開始新遊戲或讀取存檔",
                   "下次請選同一個原版目錄。按「讀取存檔」，從中文副本選手動紀錄，例如",
                   "00000000.WSG。進入「值勤紀錄」後按「返回」。請勿選取 WSG_NDX.WSG。")
-        self.note(667,"中文版存在哪裡？",r"在同一個容器的 C:\WC3-ZH-1.0.0。選「開啟副本」即可在 Finder 查看檔案。",
+        self.note(667,"中文版存在哪裡？",r"在同一個容器的 C:\WC3-ZH-1.0.1。選「開啟副本」即可在 Finder 查看檔案。",
                   "原版及舊版進度會保留在原處。要手動轉移存檔，請先看第 2 頁。")
         self.page(2,"飛行設定與存檔備份","關閉遊戲後，從啟動器選「飛行與遊戲設定」。按「套用設定」儲存變更。")
         self.head(143,"選擇適合自己的操作方式","CONTROLS")

@@ -25,7 +25,7 @@ bash macos/test_install.sh
 python3 macos/build_package.py
 ```
 
-預設使用 1.0.0。新版本使用 `python3 macos/build_package.py <版本> <Mac原包SHA256> <修補後DLL的SHA256>`。先獨立檢查 DLL 兩處相容性修改，再提供核准的結果。若重新編譯後已移除這段執行階段程式碼，應一併移除安裝端修補與建置檢查。不要直接沿用舊雜湊。
+預設使用 1.0.1。新版本使用 `python3 macos/build_package.py <版本> <Mac原包SHA256> <修補後DLL的SHA256>`。先獨立檢查 DLL 兩處相容性修改，再提供核准的結果。若重新編譯後已移除這段執行階段程式碼，應一併移除安裝端修補與建置檢查。不要直接沿用舊雜湊。
 
 輸出位於 `build/macos-package/`，包含 ZIP 與 .zip.sha256。只打包明列的腳本和文件。發布時請保留相同版本的 CrossOver ZIP，Wine 安裝器會從該版本的 GitHub Release 下載。若只是改版安裝器，請標明所配對的中文化版本及測試包檢查碼。
 

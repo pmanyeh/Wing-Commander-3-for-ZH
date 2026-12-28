@@ -78,7 +78,7 @@ struct Test {
         sample += Data([0,0,0,20]) + Data("SAVEINFO".utf8) + Data([0,0,0,8,6,0,0,0,4,0,0,0])
         let disc = try saveDisc(sample)
         precondition(launchArguments(bottle: "測試 Bottle", slot: 9, disc: disc, mitchell: true) ==
-            ["--bottle", "測試 Bottle", "--cx-app", "C:\\WC3-ZH-1.0.0\\WC3W.EXE", "-mitchell", "-c4", "-w9", "/movies_path=Master_FMVs_Upscaled\\"])
+            ["--bottle", "測試 Bottle", "--cx-app", "C:\\WC3-ZH-1.0.1\\WC3W.EXE", "-mitchell", "-c4", "-w9", "/movies_path=Master_FMVs_Upscaled\\"])
         precondition(launchArguments(bottle: "test", slot: nil, disc: 1, mitchell: false).count == 5)
         precondition(launchArguments(bottle: "test",slot: 0,disc: 1,mitchell: true,sourceMovies: true).last ==
                      "/movies_path=Master_FMVs_Source\\")

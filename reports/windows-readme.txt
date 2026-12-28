@@ -1,4 +1,4 @@
-《銀河飛將 III》正體中文版  1.0.0
+《銀河飛將 III》正體中文版  1.0.1
 Wing Commander III: Heart of the Tiger  /  Windows 30 週年版
 
 這是玩家製作的正體中文化套件。請自備已安裝的 GOG 或 Steam 30 週年版。

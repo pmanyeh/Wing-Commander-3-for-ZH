@@ -7,8 +7,8 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 HERE = Path(__file__).resolve().parent
 BUILD = HERE.parent / "build"
-VERSION = "1.0.0"
-ZIP_SHA = "5fb48d71c52f8b5e6b7effdccbc2c276ea2741af798afe49511a9c610ca83472"
+VERSION = "1.0.1"
+ZIP_SHA = "1dd1a0c7702134d1f8c30a6a17a4c1365d5846dab56e13ffe3cc31204b623a45"
 DLL_SHA = "b12810dc7793b514ce54409ec04e1d90704a5859b3626fa1541c9279b3e64c5b"
 FILES = (
     "1_安裝.command", "2_啟動 中文版.command", "3_啟動 英文版.command",

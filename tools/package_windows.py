@@ -11,7 +11,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 os.environ["WC3_P12_ISOLATED"] = "1"
 from build_launcher import OUT, ROOT, digest, write_manifest
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 RELEASE = ROOT / "build/release" / VERSION
 PDF = ROOT / "output/pdf"
 

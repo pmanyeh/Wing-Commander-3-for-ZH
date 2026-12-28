@@ -19,7 +19,7 @@ internal sealed partial class Launcher
     Button backups, options, gallery, updates;
     Label activeCopy;
     string startupError;
-    internal const string VersionNumber = "1.0.0";
+    internal const string VersionNumber = "1.0.1";
     const string VersionText = "Windows  ·  " + VersionNumber;
 
     string Preference(string key)
