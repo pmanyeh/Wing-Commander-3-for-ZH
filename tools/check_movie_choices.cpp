@@ -1,10 +1,15 @@
 // Simulate WC3W's two base draws followed by the optional highlight.
 #include "../src/text/MovieChoice.h"
+#include "../src/text/Transit.h"
 #include <cassert>
 #include <cstdio>
 #include <initializer_list>
 
 int main() {
+    for (const char* scene : {"sc_a139","sc_a140","sc_a160","sc_b88","sc_c777","lift","sc_204","sc_205"})
+        assert(wc::canSkipMissingBranch(scene));
+    for (const char* scene : {"","sc_a","sc_a139a","sc_139","sc_205a","sc_d1","jump","opening"})
+        assert(!wc::canSkipMissingBranch(scene));
     using wc::ChoiceStyle;
     using wc::movieChoiceStyle;
     unsigned char dialog[0x270]{};

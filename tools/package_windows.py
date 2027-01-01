@@ -5,7 +5,7 @@ from hashlib import sha256
 import os
 from pathlib import Path
 import subprocess
-from tempfile import TemporaryDirectory
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 os.environ["WC3_P12_ISOLATED"] = "1"
@@ -46,6 +46,14 @@ def package(directory, release=RELEASE, suffix=""):
         "01_使用說明與新增功能.pdf": (PDF / "銀河飛將III_使用說明與新增功能_Windows.pdf").read_bytes(),
         "02_操作速查卡.pdf": (PDF / "銀河飛將III_操作速查卡_30週年版_含手把與飛行搖桿.pdf").read_bytes(),
     }
+    for mode in ("T4", "T5"):
+        diagnostic = f"Windows Alcor {mode}".encode("utf-16le") in launcher
+        if diagnostic != (suffix == f"-Alcor-{mode}"):
+            raise ValueError("Launcher and diagnostic package mode must match")
+        if diagnostic:
+            if f"WC3_ZH_{mode}".encode("ascii") not in patch["wc3en.dll"].read_bytes():
+                raise ValueError("Wrong diagnostic DLL")
+            files["00_Alcor測試請先讀.txt"] = windows_text(f"windows-{mode.lower()}.txt")
     files.update({"Patch/" + name: source.read_bytes() for name, source in patch.items()})
     for line in manifest.read_text(encoding="utf8").splitlines():
         if line.startswith("patch\t"):
@@ -77,15 +85,30 @@ def package(directory, release=RELEASE, suffix=""):
             raise FileExistsError(f"Refusing to overwrite different release: {dest}")
     for src in (path, sums):
         if not (release / src.name).exists():
-            src.rename(release / src.name)
+            # On Windows a rename preserves the private staging directory's ACL.
+            # Create the file in the release directory to inherit its permissions.
+            with NamedTemporaryFile(dir=release, delete=False) as staged:
+                pending = Path(staged.name)
+                staged.write(src.read_bytes())
+            try:
+                pending.rename(release / src.name)
+            finally:
+                pending.unlink(missing_ok=True)
     print(f"{release / path.name}: {len(files)} files, SHA-256 {checksum}")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--preview", action="store_true", help="Keep a test build separate from the release")
-    preview = parser.parse_args().preview
-    release = ROOT / "build/p15/preview" if preview else RELEASE
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--preview", action="store_true", help="Keep a test build separate from the release")
+    mode.add_argument("--alcor-t4", action="store_true", help="Package the Windows transition diagnostic build")
+    mode.add_argument("--alcor-t5", action="store_true", help="Package the Windows lifecycle test build")
+    args = parser.parse_args()
+    release = ROOT / "build/p15/preview" if args.preview else RELEASE
+    suffix = "-Light-Preview" if args.preview else ""
+    if args.alcor_t4 or args.alcor_t5:
+        suffix = "-Alcor-T5" if args.alcor_t5 else "-Alcor-T4"
+        release = ROOT / "build" / f"partner-{VERSION}{suffix}"
     release.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=release) as temp:
-        package(Path(temp), release, "-Light-Preview" if preview else "")
+        package(Path(temp), release, suffix)

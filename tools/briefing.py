@@ -69,7 +69,11 @@ def jump_header():
     rows = read_table("jump.tsv")
     if set(rows) != {tag.decode() for tag in labels}:
         raise ValueError("Check jump captions against GAMEFLOW/7")
-    out = ["#pragma once", "#include <cstring>", "namespace wc {",
+    out = ["#pragma once", "#include <cstring>", "#include <string>", "namespace wc {",
+           "inline std::string branchCaption(const char* record) {",
+           "    const auto size = static_cast<unsigned char>(*record++);",
+           "    return std::string(record, strnlen_s(record, size));",
+           "}",
            "inline const char* jumpCaption(const char* text) {",
            "    static constexpr struct { const char *en, *zh; } captions[] = {"]
     for tag, value in labels.items():

@@ -20,7 +20,16 @@ internal sealed partial class Launcher
     Label activeCopy;
     string startupError;
     internal const string VersionNumber = "1.0.1";
+#if ALCOR_T4 || ALCOR_T5
+#if ALCOR_T5
+    const string TestVersion = "T5";
+#else
+    const string TestVersion = "T4";
+#endif
+    const string VersionText = "Windows Alcor " + TestVersion + "  ·  " + VersionNumber;
+#else
     const string VersionText = "Windows  ·  " + VersionNumber;
+#endif
 
     string Preference(string key)
     {
@@ -276,13 +285,60 @@ internal sealed partial class Launcher
         },true);
     }
 
+#if ALCOR_T4 || ALCOR_T5
+    internal static void SaveRunLog(string root, string game, DateTime launched, int pid, int exitCode, bool preload)
+    {
+        string folder = Path.Combine(root,TestVersion + "-Logs");
+        Directory.CreateDirectory(folder);
+        string name = launched.ToLocalTime().ToString("yyyyMMdd-HHmmss-fff")+"-"+pid+".txt";
+        string path = Path.Combine(game,"wc3w_en.log");
+        using (var file = new FileStream(Path.Combine(folder,name),FileMode.CreateNew,FileAccess.Write))
+        using (var output = new StreamWriter(file,Encoding.UTF8))
+        {
+            output.WriteLine(VersionText);
+            output.WriteLine("PID={0} preload={1} exit=0x{2:X8} end={3:O}",pid,preload ? 1 : 0,exitCode,DateTime.Now);
+            if (!File.Exists(path) || File.GetLastWriteTimeUtc(path)<launched)
+            {
+                output.WriteLine("本次未產生新的遊戲日誌。");
+                return;
+            }
+            string profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            foreach (string row in File.ReadLines(path))
+            {
+                string line = row.Replace(game,"[中文副本]").Replace(root,"[啟動器]");
+                output.WriteLine(String.IsNullOrEmpty(profile) ? line : line.Replace(profile,"[使用者]"));
+            }
+        }
+    }
+
+    bool PreloadMovies
+    {
+        get {
+            string path = Preference(TestVersion + "-preload");
+            return File.Exists(path) && File.ReadAllText(path).Trim()=="1";
+        }
+    }
+#endif
+
     void Diagnostics()
     {
         Info("本機診斷",77,32,true);
         Info("只會在本機產生報告。報告包含版本、畫面大小、設定值和日誌末段，\r\n不含存檔內容。分享前請確認沒有個人資訊。",115,58);
         var text = new TextBox {ReadOnly=true, Multiline=true, ScrollBars=ScrollBars.Vertical,
                                 BackColor=Rail,ForeColor=Muted,BorderStyle=BorderStyle.FixedSingle};
+#if ALCOR_T4 || ALCOR_T5
+        var preload = new CheckBox { Text="下次啟動時預載下一段影片（對照測試）", Checked=PreloadMovies,
+            ForeColor=Color.White, BackColor=Rail, AutoSize=false };
+        preload.SetBounds(0,178,558,34);
+        preload.Click += delegate {
+            try { File.WriteAllText(Preference(TestVersion + "-preload"),preload.Checked ? "1" : "0"); }
+            catch (Exception ex) { preload.Checked=!preload.Checked; MessageBox.Show(this,ex.Message,TestVersion); }
+        };
+        extra.Controls.Add(preload);
+        text.SetBounds(0,220,558,197);
+#else
         text.SetBounds(0,184,558,233);
+#endif
         extra.Controls.Add(text);
         string log = Path.Combine(game,"wc3w_en.log");
         var report = new StringBuilder(VersionText).AppendLine().AppendLine(Environment.OSVersion.ToString())
@@ -304,8 +360,9 @@ internal sealed partial class Launcher
             foreach (var line in lines.Skip(Math.Max(0,lines.Count-60))) report.AppendLine(line);
         }
         else report.AppendLine("尚未產生遊戲日誌。");
-        text.Text = report.ToString().Replace(game,"[中文副本]").Replace(root,"[啟動器]")
-            .Replace(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),"[使用者]");
+        string sanitized = report.ToString().Replace(game,"[中文副本]").Replace(root,"[啟動器]");
+        string profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        text.Text = String.IsNullOrEmpty(profile) ? sanitized : sanitized.Replace(profile,"[使用者]");
         Command("開啟原始日誌",0,443,200,() => Process.Start("notepad.exe","\""+log+"\"")).Enabled=File.Exists(log);
         Command("匯出診斷報告",352,443,208,delegate {
             using (var save = new SaveFileDialog { Filter="文字檔|*.txt", FileName="WC3-ZH-diagnostics.txt" })

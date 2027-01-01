@@ -16,6 +16,11 @@ static void require(bool ok, const char* why) {
 int main() {
     try {
         wc::checked(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED));
+        const char raw[] = {3,'A','B','C'};
+        const char empty[] = {0};
+        const char padded[] = {3,'A',0,'X'};
+        require(wc::branchCaption(raw)=="ABC" && wc::branchCaption(empty).empty() &&
+                wc::branchCaption(padded)=="A", "bounded branch captions");
         require(!std::strcmp(wc::jumpCaption("Jumping to..."),u8"正在跳躍至……") &&
                 !std::strcmp(wc::jumpCaption("The Orsini System"),u8"奧西尼星系") &&
                 !std::strcmp(wc::jumpCaption("The Sol System - Earth Orbit"),u8"太陽系（地球軌道）") &&

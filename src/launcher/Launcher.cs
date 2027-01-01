@@ -119,7 +119,11 @@ internal sealed partial class Launcher : Form
         };
         Caption(this,"WING COMMANDER",22,12,150,20,13,Aqua).BackColor = Rail;
         Caption(this,"銀河飛將 III",20,34,166,34,25,Color.White).BackColor = Rail;
+#if ALCOR_T4 || ALCOR_T5
+        Caption(this,"Alcor " + TestVersion + "  /  " + VersionNumber,22,70,155,22,14,Muted).BackColor = Rail;
+#else
         Caption(this,"正體中文版   /   " + VersionNumber,22,70,155,22,14,Muted).BackColor = Rail;
+#endif
         home = Nav("開始遊戲",106);
         sources = Nav("遊戲檔案",182);
         settings = Nav("飛行設定",266);
@@ -478,9 +482,27 @@ internal sealed partial class Launcher : Form
                     MessageBox.Show(this,"本次暫停自動複製，仍可遊玩。\r\n"+ex.Message,"存檔管理");
                 }
             }
-            using (var process = Process.Start(new ProcessStartInfo(Path.Combine(game, Installation.Exe), Installation.Arguments(save, mitchell.Checked,Installation.UseSource(game)))
-                { WorkingDirectory = game, UseShellExecute = false }))
+            var startInfo = new ProcessStartInfo(Path.Combine(game, Installation.Exe), Installation.Arguments(save, mitchell.Checked,Installation.UseSource(game)))
+                { WorkingDirectory = game, UseShellExecute = false };
+#if ALCOR_T4 || ALCOR_T5
+            bool preload = PreloadMovies;
+            startInfo.EnvironmentVariables["WC3_ZH_" + TestVersion] = preload ? "1" : "0";
+            DateTime launched = DateTime.UtcNow;
+#endif
+            using (var process = Process.Start(startInfo))
             {
+#if ALCOR_T4 || ALCOR_T5
+                busy = true;
+                Hide();
+                try {
+                    await Task.Run(() => {
+                        process.WaitForExit();
+                        SaveRunLog(root, game, launched, process.Id, process.ExitCode, preload);
+                    });
+                }
+                catch (Exception ex) { MessageBox.Show(this,"無法保存本次診斷紀錄。\r\n"+ex.Message,"Alcor " + TestVersion); }
+                finally { busy = false; }
+#endif
                 if (before != null)
                 {
                     busy = true;

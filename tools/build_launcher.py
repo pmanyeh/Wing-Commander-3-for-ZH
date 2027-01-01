@@ -111,6 +111,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", type=Path, action="append", help="Exercise a clean copy from this game")
     parser.add_argument("--beta", action="store_true", help="Create a local Windows preview zip under build/p12")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--alcor-t4", action="store_true", help="Enable local T4 run logs and playback diagnostics")
+    mode.add_argument("--alcor-t5", action="store_true", help="Enable T5 lifecycle diagnostics")
     args = parser.parse_args()
     directory = ROOT / "build/p12"
     directory.mkdir(parents=True, exist_ok=True)
@@ -124,6 +127,10 @@ def main():
               f"/win32icon:{icon}", f"/resource:{icon},WC3-ZH.ico",
               f"/resource:{manifest},files.tsv"]
     launcher = sorted((ROOT / "src/launcher").glob("*.cs"))
+    if args.alcor_t4:
+        common.append("/define:ALCOR_T4")
+    if args.alcor_t5:
+        common.append("/define:ALCOR_T5")
     subprocess.run(common + ["/target:winexe", f"/out:{OUT / 'WC3-ZH.exe'}"] + launcher, check=True)
     if args.check:
         test = directory / "check_launcher.exe"
